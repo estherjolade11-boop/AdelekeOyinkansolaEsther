@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mave — Stats</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --bg-raised: #101018;
+    --purple: #9146ff;
+    --red: #ff3b3b;
+    --text: #f2f0ea;
+    --muted: #9a98a3;
+    --line: rgba(242,240,234,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.28; }
+  .blob-1 { width: 440px; height: 440px; background: var(--purple); top: -100px; left: -80px; animation: float1 20s ease-in-out infinite; }
+  .blob-2 { width: 400px; height: 400px; background: var(--red); bottom: -100px; right: -60px; animation: float2 24s ease-in-out infinite; }
+  @keyframes float1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(90px,60px) scale(1.15); } }
+  @keyframes float2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-80px,-60px) scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .blob { animation: none !important; } }
+
+  .wrap { position: relative; z-index: 1; max-width: 900px; width: 100%; text-align: center; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--purple);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 56px;
+  }
+  h2 span {
+    background: linear-gradient(90deg, var(--purple), var(--red));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .stat {
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 36px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--purple), var(--red));
+    opacity: 0.05;
+  }
+
+  .num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1;
+    position: relative;
+    background: linear-gradient(90deg, var(--purple), var(--red));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 12px;
+    position: relative;
+  }
+
+  @media (max-width: 700px) {
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+</div>
+
+<div class="wrap">
+  <div class="eyebrow">Track Record</div>
+  <h2>Numbers that <span>back it up.</span></h2>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="num" data-target="7" data-suffix="+">0</div>
+      <div class="label">Years Experience</div>
+    </div>
+    <div class="stat">
+      <div class="num" data-target="5" data-decimal="1" data-suffix="★">0</div>
+      <div class="label">Fiverr & Upwork Rating</div>
+    </div>
+    <div class="stat">
+      <div class="num" data-target="1" data-suffix="hr">0</div>
+      <div class="label">Average Response Time</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function animateCount(el) {
+    const target = parseFloat(el.dataset.target);
+    const decimals = el.dataset.decimal ? 1 : 0;
+    const suffix = el.dataset.suffix || '';
+    const duration = 1600;
+    const start = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+      const current = target * eased;
+      el.textContent = current.toFixed(decimals) + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCount(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.4 });
+
+  document.querySelectorAll('.num').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
